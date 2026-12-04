@@ -35,6 +35,6 @@ export const plans = [
 export const footerCols = [
   { title: "Products", links: products.map((p) => ({ label: p.name, href: `/products/${p.slug}` })) },
   { title: "Company", links: [{ label: "About", href: "/about" }, { label: "Customers", href: "/customers" }, { label: "Contact", href: "/contact" }] },
-  { title: "Resources", links: [{ label: "Resource centre", href: "/resources" }, { label: "Pricing", href: "/pricing" }, { label: "Security", href: "/about#security" }] },
+  { title: "Resources", links: [{ label: "Resource centre", href: "/resources" }, { label: "Pricing", href: "/pricing" }, { label: "Security", href: "/security" }, { label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms" }] },
   { title: "Get started", links: [{ label: "Sign up", href: "/signup" }, { label: "Sign in", href: "/login" }, { label: "Dashboard", href: "/dashboard" }] },
 ];
