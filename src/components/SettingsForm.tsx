@@ -5,8 +5,7 @@ export function SettingsForm({ fullName, firmName }: { fullName: string; firmNam
   const [msg, setMsg] = useState(""); const [pw, setPw] = useState("");
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const f = new FormData(e.currentTarget); const s = createClient();
-    const { data: { user } } = await s.auth.getUser();
-    const { error } = await s.from("profiles").upsert({ id: user!.id, full_name: f.get("full_name"), firm_name: f.get("firm_name") });
+    const { error } = await s.auth.updateUser({ data: { full_name: f.get("full_name"), firm_name: f.get("firm_name") } });
     setMsg(error ? error.message : "Profile saved.");
   }
   async function changePw(e: React.FormEvent) { e.preventDefault(); const { error } = await createClient().auth.updateUser({ password: pw }); setMsg(error ? error.message : "Password updated."); setPw(""); }

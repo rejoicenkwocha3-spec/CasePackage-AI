@@ -1,10 +1,6 @@
 -- CasePackage AI schema. Run once in Supabase Dashboard > SQL Editor.
 create extension if not exists "pgcrypto";
 
-create table if not exists public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  full_name text, firm_name text, created_at timestamptz default now()
-);
 create table if not exists public.subscriptions (
   user_id uuid primary key references auth.users(id) on delete cascade,
   plan text not null default 'free' check (plan in ('free','starter','growth','firm')),
@@ -41,11 +37,10 @@ create table if not exists public.contact_messages (
 
 -- Row Level Security
 do $$ declare t text; begin
-  foreach t in array array['profiles','subscriptions','cases','medical_events','case_documents','demand_letters','contact_messages'] loop
+  foreach t in array array['subscriptions','cases','medical_events','case_documents','demand_letters','contact_messages'] loop
     execute format('alter table public.%I enable row level security', t);
   end loop; end $$;
 
-create policy "own profile" on public.profiles for all using (id = auth.uid()) with check (id = auth.uid());
 create policy "read own subscription" on public.subscriptions for select using (user_id = auth.uid());
 create policy "own cases" on public.cases for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own events" on public.medical_events for all using (user_id = auth.uid()) with check (user_id = auth.uid());
@@ -54,11 +49,10 @@ create policy "own letters" on public.demand_letters for all using (user_id = au
 create policy "anyone can send contact" on public.contact_messages for insert with check (true);
 -- NOTE: subscriptions has no insert/update policy for users on purpose; plans are activated by an admin (service role) after verified payment.
 
--- Create profile + free subscription on signup
+-- Create free subscription on signup (profile data lives in auth user metadata; the shared profiles table is not used)
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   begin
-    insert into public.profiles (id, full_name, firm_name) values (new.id, new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'firm_name') on conflict do nothing;
     insert into public.subscriptions (user_id) values (new.id) on conflict do nothing;
   exception when others then
     raise warning 'handle_new_user failed for %: %', new.id, sqlerrm;  -- never block signup
