@@ -57,8 +57,12 @@ create policy "anyone can send contact" on public.contact_messages for insert wi
 -- Create profile + free subscription on signup
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, full_name, firm_name) values (new.id, new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'firm_name') on conflict do nothing;
-  insert into public.subscriptions (user_id) values (new.id) on conflict do nothing;
+  begin
+    insert into public.profiles (id, full_name, firm_name) values (new.id, new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'firm_name') on conflict do nothing;
+    insert into public.subscriptions (user_id) values (new.id) on conflict do nothing;
+  exception when others then
+    raise warning 'handle_new_user failed for %: %', new.id, sqlerrm;  -- never block signup
+  end;
   return new;
 end $$;
 drop trigger if exists on_auth_user_created on auth.users;
